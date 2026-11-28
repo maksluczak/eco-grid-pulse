@@ -10,22 +10,21 @@ interface SlotListProps {
 export default function SlotList({ slots, selectedSlot, onSelect }: SlotListProps) {
     const freeSlots = slots.filter((slot) => slot.maxAvailableHours > 0);
 
+    if (freeSlots.length === 0) return <p className="muted">No available slots.</p>;
+
     return (
-        <section>
-            <h3>Available slots</h3>
-            {freeSlots.length === 0 && <p>No available slots.</p>}
-            <div className="slot-list">
-                {freeSlots.map((slot) => (
-                    <button
-                        key={slot.startTime}
-                        type="button"
-                        onClick={() => onSelect(slot)}
-                        aria-pressed={slot.startTime === selectedSlot?.startTime}
-                    >
-                        {formatTime(slot.startTime)}
-                    </button>
-                ))}
-            </div>
-        </section>
+        <div className="slot-list">
+            {freeSlots.map((slot) => (
+                <button
+                    key={slot.startTime}
+                    type="button"
+                    className="slot"
+                    onClick={() => onSelect(slot)}
+                    aria-pressed={slot.startTime === selectedSlot?.startTime}
+                >
+                    {formatTime(slot.startTime)}
+                </button>
+            ))}
+        </div>
     );
 }

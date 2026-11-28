@@ -18,8 +18,9 @@ export default function ChargingWindowForm({ onSubmit }: ChargingWindowFormProps
     return (
         <form onSubmit={handleSubmit}>
             <DurationSelect value={durationHours} onChange={setDurationHours} />
-            <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Searching..." : "Find window"}
+            <button type="submit" className="button" disabled={isSubmitting}>
+                {isSubmitting && <span className="spinner-inline" aria-hidden="true" />}
+                {isSubmitting ? "Searching..." : "Find"}
             </button>
             {error && <p role="alert">{error}</p>}
         </form>

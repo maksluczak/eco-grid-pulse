@@ -19,7 +19,7 @@ export default function Calendar({ selectedDate, onSelectDate, markedDays }: Cal
     };
 
     return (
-        <section className="calendar">
+        <section>
             <CalendarHeader currentMonth={currentMonth} />
             <CalendarGrid
                 currentMonth={currentMonth}

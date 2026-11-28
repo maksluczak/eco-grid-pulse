@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router";
+import Spinner from "../components/Spinner";
 import Sidebar from "./Sidebar";
 
 export default function MainLayout() {
@@ -6,7 +8,9 @@ export default function MainLayout() {
         <div className="layout">
             <Sidebar />
             <main className="layout-content">
-                <Outlet />
+                <Suspense fallback={<Spinner label="Loading page..." />}>
+                    <Outlet />
+                </Suspense>
             </main>
         </div>
     );

@@ -15,9 +15,11 @@ export default function RegisterPage() {
     };
 
     return (
-        <section>
-            <AuthForm title="Sign up" submitLabel="Create account" onSubmit={handleRegister} />
-            <p>Already have an account? <Link to="/login">Log in</Link></p>
+        <section className="auth-page">
+            <div className="card auth-card">
+                <AuthForm title="Sign up" submitLabel="Create account" onSubmit={handleRegister} />
+                <p>Already have an account? <Link to="/login">Log in</Link></p>
+            </div>
         </section>
     );
 }

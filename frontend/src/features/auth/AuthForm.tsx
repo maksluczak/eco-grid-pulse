@@ -30,7 +30,8 @@ export default function AuthForm({ title, submitLabel, onSubmit }: AuthFormProps
                 <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </label>
             {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={isSubmitting}>
+            <button type="submit" className="button" disabled={isSubmitting}>
+                {isSubmitting && <span className="spinner-inline" aria-hidden="true" />}
                 {isSubmitting ? "Sending..." : submitLabel}
             </button>
         </form>

@@ -1,3 +1,4 @@
+import { PlugZap } from "lucide-react";
 import { useState } from "react";
 import ChargingWindowForm from "./ChargingWindowForm";
 import ChargingWindowResult from "./ChargingWindowResult";
@@ -12,10 +13,15 @@ export default function ChargingWindowPanel() {
     };
 
     return (
-        <section className="charging-window">
-            <h2>Best charging window</h2>
+        <section className="card card-dark charging-window">
+            <div className="stat-tile-label">
+                <span className="icon-badge"><PlugZap /></span>
+                Best charging window
+            </div>
+            {chargingWindow
+                ? <ChargingWindowResult chargingWindow={chargingWindow} />
+                : <p className="muted">Pick how long you need to charge.</p>}
             <ChargingWindowForm onSubmit={handleSearch} />
-            {chargingWindow && <ChargingWindowResult chargingWindow={chargingWindow} />}
         </section>
     );
 }

@@ -15,9 +15,11 @@ export default function LoginPage() {
     };
 
     return (
-        <section>
-            <AuthForm title="Log in" submitLabel="Log in" onSubmit={handleLogin} />
-            <p>No account yet? <Link to="/register">Sign up</Link></p>
+        <section className="auth-page">
+            <div className="card auth-card">
+                <AuthForm title="Log in" submitLabel="Log in" onSubmit={handleLogin} />
+                <p>No account yet? <Link to="/register">Sign up</Link></p>
+            </div>
         </section>
     );
 }

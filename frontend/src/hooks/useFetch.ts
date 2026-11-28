@@ -1,25 +1,26 @@
 import { useCallback, useEffect, useState } from "react";
 
+interface FetchResult<T> {
+    load: () => Promise<T>;
+    reloadCount: number;
+    data: T | null;
+    error: string | null;
+}
+
 export function useFetch<T>(load: () => Promise<T>) {
-    const [data, setData] = useState<T | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [result, setResult] = useState<FetchResult<T> | null>(null);
     const [reloadCount, setReloadCount] = useState(0);
 
     useEffect(() => {
         let ignore = false;
 
         load()
-            .then((result) => {
-                if (ignore) return;
-                setData(result);
-                setError(null);
+            .then((data) => {
+                if (!ignore) setResult({ load, reloadCount, data, error: null });
             })
             .catch((err) => {
-                if (!ignore) setError(err instanceof Error ? err.message : "Something went wrong");
-            })
-            .finally(() => {
-                if (!ignore) setIsLoading(false);
+                const error = err instanceof Error ? err.message : "Something went wrong";
+                if (!ignore) setResult({ load, reloadCount, data: null, error });
             });
 
         return () => {
@@ -29,5 +30,7 @@ export function useFetch<T>(load: () => Promise<T>) {
 
     const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
-    return { data, error, isLoading, reload };
+    const isLoading = result === null || result.load !== load || result.reloadCount !== reloadCount;
+
+    return { data: result?.data ?? null, error: result?.error ?? null, isLoading, reload };
 }

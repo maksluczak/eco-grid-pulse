@@ -5,4 +5,6 @@ export interface Charger {
     address: string;
     description: string;
     maxChargerPowerKW: number;
+    latitude: number | null;
+    longitude: number | null;
 }

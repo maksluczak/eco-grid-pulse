@@ -19,10 +19,11 @@ export default function ReservationForm({ slot, onSubmit }: ReservationFormProps
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="reservation-form" onSubmit={handleSubmit}>
             <p>Start: {formatDateTime(slot.startTime)}</p>
             <DurationSelect value={durationHours} onChange={setDurationHours} maxHours={slot.maxAvailableHours} />
-            <button type="submit" disabled={isSubmitting}>
+            <button type="submit" className="button" disabled={isSubmitting}>
+                {isSubmitting && <span className="spinner-inline" aria-hidden="true" />}
                 {isSubmitting ? "Booking..." : "Book"}
             </button>
             {error && <p role="alert">{error}</p>}
