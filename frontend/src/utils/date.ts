@@ -22,11 +22,13 @@ export const formatDateForBackend = (date: Date) => {
     return year + "-" + month + "-" + day;
 };
 
-export const formatDateTime = (value: string) => {
-    const [date, time] = value.split("T");
-    const [year, month, day] = date.split("-");
+export const formatDate = (value: string) => {
+    const [year, month, day] = value.slice(0, 10).split("-");
+    return `${day}/${month}/${year}`;
+}
 
-    return `${day}/${month}/${year} ${time.slice(0, 5)}`;
+export const formatDateTime = (value: string) => {
+    return `${formatDate(value)} ${formatTime(value)}`;
 }
 
 export const formatTime = (value: string) => {

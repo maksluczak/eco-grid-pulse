@@ -15,6 +15,11 @@
     gap: 10px;
 }
 
+.card > section + section {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
 .card-dark {
     background: var(--forest);
     color: white;
@@ -203,9 +208,26 @@
 }
 
 .option-list {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-height: 296px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.option-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.option-text strong,
+.option-text .muted {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .option {
@@ -239,15 +261,16 @@
     white-space: nowrap;
 }
 
-.map-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 520px;
-    border: 2px dashed var(--border);
-    background: var(--cream);
-    color: var(--text-muted);
-    box-shadow: none;
+.charger-map {
+    height: 560px;
+    padding: 0;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.charger-map .leaflet-container {
+    height: 100%;
+    font-family: var(--font);
 }
 
 .calendar-grid {
@@ -388,8 +411,61 @@
     margin-top: 6px;
 }
 
+@media (max-width: 1100px) {
+    .charger-map {
+        height: 400px;
+    }
+}
+
 @media (max-width: 768px) {
-    .map-placeholder {
-        min-height: 180px;
+    .charger-map {
+        height: 280px;
+    }
+}
+
+.spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 40px 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.spinner-circle,
+.spinner-inline {
+    border-style: solid;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.spinner-circle {
+    width: 40px;
+    height: 40px;
+    border-width: 4px;
+    border-color: var(--border);
+    border-top-color: var(--forest);
+}
+
+.spinner-inline {
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+    border-color: currentColor;
+    border-right-color: transparent;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner-circle,
+    .spinner-inline {
+        animation-duration: 2s;
     }
 }

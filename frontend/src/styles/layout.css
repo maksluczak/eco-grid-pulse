@@ -119,6 +119,10 @@
     .reservation-grid {
         grid-template-columns: 1fr;
     }
+
+    .reservation-column {
+        display: contents;
+    }
 }
 
 @media (max-width: 768px) {
