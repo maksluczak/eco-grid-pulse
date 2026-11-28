@@ -1,0 +1,26 @@
+:root {
+    --forest: #446C3A;
+    --olive: #74954F;
+    --lime: #B2C861;
+    --soft-green: #8CAB57;
+    --cream: #FDFAF2;
+    --sand: #ECE6DA;
+    --gray-blue: #DAE1E7;
+    --sky: #85C4CF;
+    --yellow: #F6C565;
+    --charcoal: #42443A;
+
+    --background: var(--cream);
+    --surface: var(--sand);
+    --border: var(--gray-blue);
+    --text: var(--charcoal);
+    --text-muted: #74766B;
+    --primary: var(--forest);
+    --primary-hover: #38592F;
+
+    --font: "Manrope", system-ui, sans-serif;
+    --radius: 20px;
+    --radius-small: 12px;
+    --shadow: 0 1px 3px rgba(66, 68, 58, 0.08);
+    --gap: 20px;
+}

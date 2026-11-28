@@ -1,0 +1,126 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+h1 { font-size: 28px; font-weight: 800; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 700; }
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--olive);
+    outline-offset: 2px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+input,
+select {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--cream);
+    color: var(--text);
+    font: inherit;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.button,
+.button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.button {
+    background: var(--primary);
+    color: white;
+}
+
+.button:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.button-secondary {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.button-secondary:hover:not(:disabled) {
+    border-color: var(--olive);
+}
+
+.muted {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.capitalize {
+    text-transform: capitalize;
+}
+
+[role="alert"] {
+    padding: 10px 14px;
+    border-radius: var(--radius-small);
+    background: #FDF1D8;
+    border-left: 4px solid var(--yellow);
+    color: var(--charcoal);
+    font-size: 14px;
+}
