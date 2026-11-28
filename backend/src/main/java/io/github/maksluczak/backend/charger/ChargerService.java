@@ -23,7 +23,7 @@ public class ChargerService {
     }
 
     public List<ChargerResponse> getAllChargersByLocation(String city) {
-        return chargerRepository.findByCity(city).stream()
+        return chargerRepository.findByCityIgnoreCase(city).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -46,6 +46,8 @@ public class ChargerService {
                 .address(charger.getAddress())
                 .description(charger.getDescription())
                 .maxChargerPowerKW(maxPowerKw)
+                .latitude(charger.getLatitude())
+                .longitude(charger.getLongitude())
                 .build();
     }
 }

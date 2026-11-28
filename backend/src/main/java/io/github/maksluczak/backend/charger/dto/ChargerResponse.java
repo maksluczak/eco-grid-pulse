@@ -17,4 +17,6 @@ public class ChargerResponse {
     private String address;
     private String description;
     private Integer maxChargerPowerKW;
+    private Double latitude;
+    private Double longitude;
 }

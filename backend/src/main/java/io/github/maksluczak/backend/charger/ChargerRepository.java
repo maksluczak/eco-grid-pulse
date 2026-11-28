@@ -6,6 +6,6 @@ import java.util.List;
 
 public interface ChargerRepository extends JpaRepository<Charger, Integer> {
 
-    List<Charger> findByCity(String city);
+    List<Charger> findByCityIgnoreCase(String city);
 
 }
