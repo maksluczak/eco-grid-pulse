@@ -1,5 +1,6 @@
 package io.github.maksluczak.backend.reservation;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,6 +40,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
             @Param("status") ReservationStatus status
     );
 
+    @EntityGraph(attributePaths = "charger")
     List<Reservation> findAllByUserEmailOrderByStartTimeDesc(String email);
 
     Optional<Reservation> findByIdAndUserEmail(Integer id, String email);

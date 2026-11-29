@@ -34,16 +34,19 @@ public class AvailabilityService {
 
         LocalDateTime opening = charger.openingOn(date);
         LocalDateTime closing = charger.closingOn(date);
+        LocalDateTime latestEnd = charger.isOpenAllDay()
+                ? closing.plusHours(ReservationService.MAX_DURATION_HOURS)
+                : closing;
 
         List<Reservation> taken = reservationRepository.findInRange(
-                chargerId, opening, closing, ReservationStatus.ACTIVE
+                chargerId, opening, latestEnd, ReservationStatus.ACTIVE
         );
 
         LocalDateTime now = LocalDateTime.now();
         List<AvailabilitySlotResponse> availableSlots = new ArrayList<>();
 
-        for (LocalDateTime slot : generator.generateSlots(opening, closing)) {
-            if (slot.isBefore(now)) {
+        for (LocalDateTime slot : generator.generateSlots(opening, latestEnd)) {
+            if (slot.isBefore(now) || !slot.isBefore(closing)) {
                 continue;
             }
 
@@ -53,7 +56,7 @@ public class AvailabilityService {
                     hours <= ReservationService.MAX_DURATION_HOURS; hours++
             ) {
                 LocalDateTime end = slot.plusHours(hours);
-                if (end.isAfter(closing) || overlaps(taken, slot, end)) {
+                if (end.isAfter(latestEnd) || overlaps(taken, slot, end)) {
                     break;
                 }
                 maxHours = hours;

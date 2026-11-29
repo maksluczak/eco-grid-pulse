@@ -23,6 +23,9 @@ public class ChargingWindowController {
     public ResponseEntity<ChargingWindowResponse> getBestChargingWindow(
             @Valid @ModelAttribute ChargingWindowRequest request
     ) {
-        return ResponseEntity.ok(chargingWindowService.findBestChargingWindow(request.getDurationHours()));
+        return ResponseEntity.ok(chargingWindowService.findBestChargingWindow(
+                request.getDurationHours(),
+                request.getChargerId()
+        ));
     }
 }

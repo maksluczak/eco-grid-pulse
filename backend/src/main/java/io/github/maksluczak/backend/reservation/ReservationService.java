@@ -76,13 +76,18 @@ public class ReservationService {
                 .charger(charger)
                 .build();
 
-        return toResponse(reservationRepository.save(reservation));
+        return toResponse(reservationRepository.save(reservation), LocalDateTime.now());
     }
 
-    public List<ReservationResponse> getUserReservationsByEmail(String email) {
-        return reservationRepository.findAllByUserEmailOrderByStartTimeDesc(email).stream()
-                .map(this::toResponse)
+    public List<ReservationResponse> getUserReservations(String email, ReservationStatus status) {
+        LocalDateTime now = LocalDateTime.now();
+        List<ReservationResponse> reservations = reservationRepository
+                .findAllByUserEmailOrderByStartTimeDesc(email).stream()
+                .filter(reservation -> status == null || reservation.getStatusAt(now) == status)
+                .map(reservation -> toResponse(reservation, now))
                 .toList();
+
+        return status == ReservationStatus.ACTIVE ? reservations.reversed() : reservations;
     }
 
     @Transactional
@@ -104,13 +109,19 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
-    private ReservationResponse toResponse(Reservation reservation) {
+    private ReservationResponse toResponse(Reservation reservation, LocalDateTime now) {
+        Charger charger = reservation.getCharger();
+
         return ReservationResponse.builder()
                 .id(reservation.getId())
-                .chargerId(reservation.getCharger().getId())
+                .chargerId(charger.getId())
+                .chargerName(charger.getName())
+                .chargerAddress(charger.getAddress())
+                .chargerCity(charger.getCity())
                 .startTime(reservation.getStartTime())
                 .endTime(reservation.getEndTime())
-                .reservationStatus(reservation.getReservationStatus())
+                .reservationStatus(reservation.getStatusAt(now))
+                .cancellable(reservation.canBeCancelledAt(now))
                 .build();
     }
 }

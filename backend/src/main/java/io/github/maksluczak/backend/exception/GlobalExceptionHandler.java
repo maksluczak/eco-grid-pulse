@@ -17,7 +17,11 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({ChargerNotFoundException.class, ReservationNotFoundException.class})
+    @ExceptionHandler({
+            ChargerNotFoundException.class,
+            ReservationNotFoundException.class,
+            ChargingWindowNotFoundException.class
+    })
     public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }

@@ -16,4 +16,6 @@ public class ChargingWindowRequest {
 
     @NotNull @Min(value = 1) @Max(value = 6)
     private Integer durationHours;
+
+    private Integer chargerId;
 }

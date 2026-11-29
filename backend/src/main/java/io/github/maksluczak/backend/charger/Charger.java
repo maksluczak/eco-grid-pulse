@@ -48,7 +48,15 @@ public class Charger {
         return closeTime != null ? date.atTime(closeTime) : date.plusDays(1).atStartOfDay();
     }
 
+    public boolean isOpenAllDay() {
+        return openTime == null && closeTime == null;
+    }
+
     public boolean isOpenDuring(LocalDateTime start, LocalDateTime end) {
+        if (isOpenAllDay()) {
+            return true;
+        }
+
         LocalDate day = start.toLocalDate();
         return !start.isBefore(openingOn(day)) && !end.isAfter(closingOn(day));
     }

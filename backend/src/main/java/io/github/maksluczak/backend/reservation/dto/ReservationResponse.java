@@ -16,7 +16,11 @@ public class ReservationResponse {
 
     private Integer id;
     private Integer chargerId;
+    private String chargerName;
+    private String chargerAddress;
+    private String chargerCity;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private ReservationStatus reservationStatus;
+    private boolean cancellable;
 }

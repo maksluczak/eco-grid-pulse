@@ -36,4 +36,13 @@ public class Reservation {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "charger_id", nullable = false)
     private Charger charger;
+
+    public ReservationStatus getStatusAt(LocalDateTime time) {
+        boolean finished = reservationStatus == ReservationStatus.ACTIVE && !endTime.isAfter(time);
+        return finished ? ReservationStatus.COMPLETED : reservationStatus;
+    }
+
+    public boolean canBeCancelledAt(LocalDateTime time) {
+        return reservationStatus == ReservationStatus.ACTIVE && startTime.isAfter(time);
+    }
 }

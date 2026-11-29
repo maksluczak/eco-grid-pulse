@@ -34,10 +34,14 @@ public class ReservationController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<List<ReservationResponse>> getMyReservations(Authentication authentication) {
+    public ResponseEntity<List<ReservationResponse>> getMyReservations(
+            @RequestParam(required = false) ReservationStatus status,
+            Authentication authentication
+    ) {
         return ResponseEntity
-                .ok(reservationService.getUserReservationsByEmail(
-                        authentication.getName()
+                .ok(reservationService.getUserReservations(
+                        authentication.getName(),
+                        status
                 ));
     }
 

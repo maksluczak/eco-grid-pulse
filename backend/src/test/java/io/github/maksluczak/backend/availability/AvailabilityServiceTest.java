@@ -14,7 +14,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,7 +35,7 @@ class AvailabilityServiceTest {
 
     @Test
     void maxAvailableHoursStopsAtNextReservation() {
-        Charger charger = charger(null, null);
+        Charger charger = allDayCharger();
         Reservation taken = Reservation.builder()
                 .startTime(DAY.atTime(10, 0))
                 .endTime(DAY.atTime(12, 0))
@@ -53,28 +52,23 @@ class AvailabilityServiceTest {
     }
 
     @Test
-    void maxAvailableHoursStopsAtClosingTime() {
-        Charger charger = charger(LocalTime.of(6, 0), LocalTime.of(23, 0));
-        mockCharger(charger, List.of());
+    void allDayChargerCanBeBookedPastMidnight() {
+        mockCharger(allDayCharger(), List.of());
 
         List<AvailabilitySlotResponse> slots = service().getAvailableSlots(1, DAY);
 
-        assertThat(slots.getFirst().getStartTime()).isEqualTo(DAY.atTime(6, 0));
-        assertThat(slots.getLast().getStartTime()).isEqualTo(DAY.atTime(22, 0));
-        assertThat(maxHoursAt(slots, DAY.atTime(20, 30))).isEqualTo(2);
-        assertThat(maxHoursAt(slots, DAY.atTime(22, 0))).isEqualTo(1);
+        assertThat(slots.getLast().getStartTime()).isEqualTo(DAY.atTime(23, 30));
+        assertThat(maxHoursAt(slots, DAY.atTime(23, 30))).isEqualTo(6);
     }
 
     private AvailabilityService service() {
         return new AvailabilityService(chargerRepository, new SlotGenerator(), reservationRepository);
     }
 
-    private Charger charger(LocalTime openTime, LocalTime closeTime) {
+    private Charger allDayCharger() {
         return Charger.builder()
                 .id(1)
                 .name("Test charger")
-                .openTime(openTime)
-                .closeTime(closeTime)
                 .chargerPowerKW(ChargerPower.KW_150)
                 .build();
     }

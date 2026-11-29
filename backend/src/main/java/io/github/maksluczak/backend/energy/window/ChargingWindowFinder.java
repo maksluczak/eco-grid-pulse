@@ -4,12 +4,14 @@ import io.github.maksluczak.backend.energy.client.dto.GenerationPeriod;
 import io.github.maksluczak.backend.energy.common.CleanEnergyCalculator;
 import io.github.maksluczak.backend.energy.common.PercentageUtils;
 import io.github.maksluczak.backend.energy.window.dto.ChargingWindowResponse;
-import io.github.maksluczak.backend.exception.EnergyDataUnavailableException;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 @Component
 public class ChargingWindowFinder {
@@ -22,14 +24,19 @@ public class ChargingWindowFinder {
         this.cleanEnergyCalculator = cleanEnergyCalculator;
     }
 
-    public ChargingWindowResponse findBestWindow(List<GenerationPeriod> periods, int durationHours) {
+    public Optional<ChargingWindowResponse> findBestWindow(
+            List<GenerationPeriod> periods,
+            int durationHours,
+            Predicate<LocalDateTime> canStartAt
+    ) {
         int windowSize = durationHours * PERIODS_PER_HOUR;
 
         int bestStartIndex = -1;
         double bestAverage = -1.0;
 
         for (int startIndex = 0; startIndex + windowSize <= periods.size(); startIndex++) {
-            if (!isContinuous(periods, startIndex, windowSize, durationHours)) {
+            LocalDateTime start = toServerZone(OffsetDateTime.parse(periods.get(startIndex).getFrom())).toLocalDateTime();
+            if (!canStartAt.test(start) || !isContinuous(periods, startIndex, windowSize, durationHours)) {
                 continue;
             }
 
@@ -41,20 +48,18 @@ public class ChargingWindowFinder {
         }
 
         if (bestStartIndex == -1) {
-            throw new EnergyDataUnavailableException(
-                    "Not enough forecast data to find a " + durationHours + " hour charging window"
-            );
+            return Optional.empty();
         }
 
         OffsetDateTime startTime = OffsetDateTime.parse(periods.get(bestStartIndex).getFrom());
         OffsetDateTime endTime = startTime.plusHours(durationHours);
 
-        return ChargingWindowResponse.builder()
+        return Optional.of(ChargingWindowResponse.builder()
                 .startTime(toServerZone(startTime))
                 .endTime(toServerZone(endTime))
                 .durationHours(durationHours)
                 .cleanEnergyPercentage(PercentageUtils.round(bestAverage))
-                .build();
+                .build());
     }
 
     private double averageCleanShare(List<GenerationPeriod> periods, int startIndex, int windowSize) {
