@@ -1,6 +1,7 @@
 package io.github.maksluczak.backend.config;
 
 import io.github.maksluczak.backend.auth.JwtProperties;
+import io.github.maksluczak.backend.auth.RefreshTokenProperties;
 import io.github.maksluczak.backend.user.UserRepository;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -17,7 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import javax.crypto.SecretKey;
 
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, RefreshTokenProperties.class})
 public class ApplicationConfig {
 
     @Bean

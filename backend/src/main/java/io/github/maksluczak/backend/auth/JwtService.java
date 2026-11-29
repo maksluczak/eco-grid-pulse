@@ -1,8 +1,6 @@
 package io.github.maksluczak.backend.auth;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -46,21 +44,6 @@ public class JwtService {
                 .expiration(new Date(now + jwtProperties.expiration().toMillis()))
                 .signWith(signInKey)
                 .compact();
-    }
-
-    public String extractEmailForRefresh(String token) {
-        Claims claims;
-        try {
-            claims = extractAllClaims(token);
-        } catch (ExpiredJwtException e) {
-            claims = e.getClaims();
-        }
-
-        long refreshDeadline = claims.getExpiration().getTime() + jwtProperties.refreshWindow().toMillis();
-        if (System.currentTimeMillis() > refreshDeadline) {
-            throw new JwtException("Token is too old to be refreshed");
-        }
-        return claims.getSubject();
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
