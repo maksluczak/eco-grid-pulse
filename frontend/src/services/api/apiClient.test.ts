@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "./apiClient";
-import { getToken, setToken } from "./tokenStorage";
+import { clearToken, getToken, setToken } from "./tokenStorage";
 
 const jsonResponse = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -9,7 +9,7 @@ describe("apiClient", () => {
     const fetchMock = vi.fn();
 
     beforeEach(() => {
-        localStorage.clear();
+        clearToken();
         fetchMock.mockReset();
         vi.stubGlobal("fetch", fetchMock);
     });
@@ -18,42 +18,43 @@ describe("apiClient", () => {
         vi.unstubAllGlobals();
     });
 
-    it("sends the saved token in the Authorization header", async () => {
+    it("keeps the token in memory and sends it in the Authorization header", async () => {
         setToken("token-1");
         fetchMock.mockResolvedValueOnce(jsonResponse(200, []));
 
         await apiClient.get("/reservations/me");
 
         expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer token-1");
+        expect(localStorage).toHaveLength(0);
     });
 
-    it("refreshes an expired token and repeats the request once", async () => {
+    it("refreshes the session once for parallel requests and repeats them", async () => {
         setToken("old-token");
-        fetchMock
-            .mockResolvedValueOnce(new Response(null, { status: 401 }))
-            .mockResolvedValueOnce(jsonResponse(200, { token: "new-token" }))
-            .mockResolvedValueOnce(jsonResponse(200, [{ id: 1 }]));
+        fetchMock.mockImplementation(async (url: string, options: { headers: Record<string, string> }) => {
+            if (url.endsWith("/auth/refresh")) return jsonResponse(200, { token: "new-token" });
+            return options.headers.Authorization === "Bearer new-token"
+                ? jsonResponse(200, [{ id: 1 }])
+                : new Response(null, { status: 401 });
+        });
 
-        const result = await apiClient.get("/reservations/me");
+        const results = await Promise.all([apiClient.get("/reservations/me"), apiClient.get("/reservations/me")]);
 
-        expect(result).toEqual([{ id: 1 }]);
+        const refreshCalls = fetchMock.mock.calls.filter(([url]) => url.endsWith("/auth/refresh"));
+        expect(results).toEqual([[{ id: 1 }], [{ id: 1 }]]);
+        expect(refreshCalls).toHaveLength(1);
         expect(getToken()).toBe("new-token");
-        expect(fetchMock.mock.calls[1][0]).toContain("/auth/refresh");
-        expect(fetchMock.mock.calls[2][1].headers.Authorization).toBe("Bearer new-token");
     });
 
-    it("logs the user out when the token can not be refreshed", async () => {
-        setToken("too-old-token");
-        const assign = vi.fn();
-        vi.stubGlobal("location", { ...window.location, assign });
-        fetchMock
-            .mockResolvedValueOnce(new Response(null, { status: 401 }))
-            .mockResolvedValueOnce(new Response(null, { status: 401 }));
+    it("ends the session when the refresh token is rejected", async () => {
+        const onSessionExpired = vi.fn();
+        apiClient.onSessionExpired(onSessionExpired);
+        setToken("old-token");
+        fetchMock.mockImplementation(async () => new Response(null, { status: 401 }));
 
         await expect(apiClient.get("/reservations/me")).rejects.toThrow("HTTP Error: 401");
 
         expect(getToken()).toBeNull();
-        expect(assign).toHaveBeenCalledWith("/login");
+        expect(onSessionExpired).toHaveBeenCalledOnce();
     });
 
     it("throws the error message returned by the backend", async () => {

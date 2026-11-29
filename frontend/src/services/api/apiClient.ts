@@ -1,6 +1,6 @@
 import { clearToken, getToken, setToken } from "./tokenStorage";
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080/api/v1";
+const BASE_URL = "/api/v1";
 const REFRESH_ENDPOINT = "/auth/refresh";
 
 interface RefreshResponse {
@@ -8,6 +8,35 @@ interface RefreshResponse {
 }
 
 class ApiClient {
+    private refreshRequest: Promise<boolean> | null = null;
+    private sessionExpiredHandler: () => void = () => {};
+
+    onSessionExpired(handler: () => void) {
+        this.sessionExpiredHandler = handler;
+    }
+
+    refreshSession(): Promise<boolean> {
+        this.refreshRequest ??= this.requestNewToken().finally(() => {
+            this.refreshRequest = null;
+        });
+        return this.refreshRequest;
+    }
+
+    private async requestNewToken(): Promise<boolean> {
+        const response = await this.send("POST", REFRESH_ENDPOINT);
+        if (response.ok) {
+            const body: RefreshResponse = await response.json();
+            setToken(body.token);
+            return true;
+        }
+
+        if (response.status === 401) {
+            clearToken();
+            this.sessionExpiredHandler();
+        }
+        return false;
+    }
+
     private send(method: string, endpoint: string, data?: unknown): Promise<Response> {
         const headers: Record<string, string> = {
             "Content-Type": "application/json",
@@ -25,25 +54,10 @@ class ApiClient {
         });
     }
 
-    private async refreshToken(): Promise<boolean> {
-        if (!getToken()) return false;
-
-        const response = await this.send("POST", REFRESH_ENDPOINT);
-        if (!response.ok) {
-            clearToken();
-            window.location.assign("/login");
-            return false;
-        }
-
-        const body: RefreshResponse = await response.json();
-        setToken(body.token);
-        return true;
-    }
-
     private async request<T>(method: string, endpoint: string, data?: unknown): Promise<T> {
         let response = await this.send(method, endpoint, data);
 
-        if (response.status === 401 && await this.refreshToken()) {
+        if (response.status === 401 && getToken() && await this.refreshSession()) {
             response = await this.send(method, endpoint, data);
         }
 

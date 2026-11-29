@@ -1,22 +1,32 @@
-import { useState, type ReactNode } from "react";
-import { clearToken, getToken, setToken } from "../../services/api/tokenStorage";
-import { AuthContext } from "./AuthContext";
+import { useEffect, useState, type ReactNode } from "react";
+import { apiClient } from "../../services/api/apiClient";
+import { clearToken, setToken } from "../../services/api/tokenStorage";
+import { logout as logoutRequest } from "./authApi";
+import { AuthContext, type AuthStatus } from "./AuthContext";
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
-    const [isAuthenticated, setIsAuthenticated] = useState(getToken() !== null);
+    const [status, setStatus] = useState<AuthStatus>("checking");
+
+    useEffect(() => {
+        apiClient.onSessionExpired(() => setStatus("guest"));
+        apiClient.refreshSession()
+            .then((isRefreshed) => setStatus(isRefreshed ? "authenticated" : "guest"))
+            .catch(() => setStatus("guest"));
+    }, []);
 
     const login = (token: string) => {
         setToken(token);
-        setIsAuthenticated(true);
+        setStatus("authenticated");
     };
 
-    const logout = () => {
+    const logout = async () => {
+        await logoutRequest();
         clearToken();
-        setIsAuthenticated(false);
+        setStatus("guest");
     };
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+        <AuthContext.Provider value={{ status, login, logout }}>
             {children}
         </AuthContext.Provider>
     );
