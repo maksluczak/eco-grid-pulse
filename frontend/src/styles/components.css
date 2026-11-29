@@ -89,9 +89,20 @@
     background: var(--lime);
 }
 
+.charge-cta .button {
+    margin-top: auto;
+    background: var(--lime);
+    color: var(--charcoal);
+}
+
+.charging-window h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .charging-window form {
     flex-direction: row;
-    flex-wrap: wrap;
     align-items: flex-end;
     gap: 10px;
 }
@@ -100,17 +111,58 @@
     flex: 1;
 }
 
-.charging-window [role="alert"] {
-    flex-basis: 100%;
+.charging-window-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--olive);
+    border-radius: var(--radius-small);
+    background: var(--cream);
 }
 
-.charging-window .button {
-    background: var(--lime);
-    color: var(--charcoal);
+.day-strip {
+    display: flex;
+    gap: 8px;
+    padding: 2px 2px 8px;
+    overflow-x: auto;
+}
+
+.day {
+    display: flex;
+    flex: 0 0 60px;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--cream);
+    font-size: 12px;
+}
+
+.day:hover {
+    border-color: var(--olive);
+}
+
+.day[aria-pressed="true"] {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: white;
+}
+
+.success {
+    padding: 10px 14px;
+    border-left: 4px solid var(--olive);
+    border-radius: var(--radius-small);
+    background: var(--cream);
+    font-size: 14px;
 }
 
 .tabs {
     display: inline-flex;
+    align-self: flex-start;
     padding: 4px;
     border-radius: 999px;
     background: var(--cream);
@@ -217,6 +269,11 @@
     padding-right: 4px;
 }
 
+.charger-panel .spinner {
+    justify-content: center;
+    min-height: 296px;
+}
+
 .option-text {
     display: flex;
     flex-direction: column;
@@ -262,7 +319,9 @@
 }
 
 .charger-map {
-    height: 560px;
+    position: sticky;
+    top: var(--gap);
+    height: calc(100vh - 2 * var(--gap));
     padding: 0;
     overflow: hidden;
     isolation: isolate;
@@ -346,6 +405,10 @@
     border-bottom: none;
 }
 
+.reservation-list .status {
+    margin-left: auto;
+}
+
 .reservation-list .button-secondary {
     margin-left: auto;
     padding: 6px 14px;
@@ -390,6 +453,7 @@
 }
 
 .reservation-form {
+    scroll-margin-block: 100px 40px;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -413,6 +477,7 @@
 
 @media (max-width: 1100px) {
     .charger-map {
+        position: static;
         height: 400px;
     }
 }

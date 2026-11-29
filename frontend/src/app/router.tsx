@@ -1,7 +1,8 @@
 import { createBrowserRouter } from "react-router";
+import GuestRoute from "../features/auth/GuestRoute";
 import ProtectedRoute from "../features/auth/ProtectedRoute";
 import MainLayout from "../layouts/MainLayout";
-import { HomePage, LoginPage, NotFoundPage, RegisterPage, ReservationPage } from "./pages";
+import { BookPage, HomePage, LoginPage, MyReservationsPage, NotFoundPage, RegisterPage } from "./pages";
 
 export const router = createBrowserRouter([
     {
@@ -9,9 +10,10 @@ export const router = createBrowserRouter([
         element: <MainLayout />,
         children: [
             { index: true, element: <HomePage /> },
-            { path: "reservations", element: <ProtectedRoute><ReservationPage /></ProtectedRoute> },
-            { path: "login", element: <LoginPage /> },
-            { path: "register", element: <RegisterPage /> },
+            { path: "book", element: <BookPage /> },
+            { path: "my-reservations", element: <ProtectedRoute><MyReservationsPage /></ProtectedRoute> },
+            { path: "login", element: <GuestRoute><LoginPage /></GuestRoute> },
+            { path: "register", element: <GuestRoute><RegisterPage /></GuestRoute> },
             { path: "*", element: <NotFoundPage /> },
         ],
     },

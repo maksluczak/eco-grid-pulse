@@ -1,18 +1,13 @@
-import { formatDate, formatTime } from "../../utils/date";
+import { formatDate, formatTimeRange, formatWeekday } from "../../utils/date";
 import type { ChargingWindow } from "./types";
 
 export default function ChargingWindowResult({ chargingWindow }: { chargingWindow: ChargingWindow }) {
+    const { startTime, endTime, cleanEnergyPercentage } = chargingWindow;
+
     return (
-        <>
-            <p className="stat-tile-value">
-                {formatTime(chargingWindow.startTime)}–{formatTime(chargingWindow.endTime)}
-            </p>
-            <div className="meter">
-                <span style={{ width: `${chargingWindow.cleanEnergyPercentage}%` }} />
-            </div>
-            <p className="muted">
-                {formatDate(chargingWindow.startTime)} · {chargingWindow.cleanEnergyPercentage}% clean energy
-            </p>
-        </>
+        <div>
+            <strong>{formatWeekday(startTime)} {formatDate(startTime)}, {formatTimeRange(startTime, endTime)}</strong>
+            <p className="muted">{cleanEnergyPercentage}% clean energy</p>
+        </div>
     );
 }

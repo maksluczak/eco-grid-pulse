@@ -1,9 +1,11 @@
-import { CalendarDays, LogIn, LogOut, Zap } from "lucide-react";
+import { CalendarDays, LogIn, LogOut, PlugZap, Zap } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import { useAuth } from "../features/auth/useAuth";
+import { useSubmit } from "../hooks/useSubmit";
 
 export default function Sidebar() {
-    const { isAuthenticated, logout } = useAuth();
+    const { status, logout } = useAuth();
+    const { submit, error, isSubmitting } = useSubmit();
 
     return (
         <nav className="sidebar">
@@ -16,15 +18,20 @@ export default function Sidebar() {
             <NavLink to="/" end className="sidebar-link">
                 <Zap /> Energy
             </NavLink>
-            <NavLink to="/reservations" className="sidebar-link">
-                <CalendarDays /> Reservations
+            <NavLink to="/book" className="sidebar-link">
+                <PlugZap /> Book a charger
+            </NavLink>
+            <NavLink to="/my-reservations" className="sidebar-link">
+                <CalendarDays /> My reservations
             </NavLink>
             <div className="sidebar-footer">
-                {isAuthenticated ? (
-                    <button type="button" className="sidebar-link" onClick={logout}>
+                {error && <p role="alert">Could not log out. Try again.</p>}
+                {status === "authenticated" && (
+                    <button type="button" className="sidebar-link" disabled={isSubmitting} onClick={() => submit(logout)}>
                         <LogOut /> Log out
                     </button>
-                ) : (
+                )}
+                {status === "guest" && (
                     <NavLink to="/login" className="sidebar-link">
                         <LogIn /> Log in
                     </NavLink>

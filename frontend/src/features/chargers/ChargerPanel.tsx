@@ -1,3 +1,5 @@
+import { CalendarDays } from "lucide-react";
+import { Link } from "react-router";
 import Spinner from "../../components/Spinner";
 import ChargerList from "./ChargerList";
 import ChargerSearch from "./ChargerSearch";
@@ -14,8 +16,13 @@ interface ChargerPanelProps {
 
 export default function ChargerPanel({ chargers, isLoading, error, selectedChargerId, onSearch, onSelect }: ChargerPanelProps) {
     return (
-        <section>
-            <h2>Chargers</h2>
+        <section className="charger-panel">
+            <div className="card-header">
+                <h2>Chargers</h2>
+                <Link to="/my-reservations" className="button-secondary">
+                    <CalendarDays size={16} /> My reservations
+                </Link>
+            </div>
             <ChargerSearch onSearch={onSearch} />
             {isLoading && <Spinner label="Loading chargers..." showWakeUpHint />}
             {error && <p role="alert">{error}</p>}

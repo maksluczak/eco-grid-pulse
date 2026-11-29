@@ -98,10 +98,11 @@
     align-items: start;
 }
 
-.reservation-column {
-    display: flex;
-    flex-direction: column;
+.my-reservations-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
     gap: var(--gap);
+    align-items: start;
 }
 
 .auth-page {
@@ -116,12 +117,9 @@
     }
 
     .mix-grid,
-    .reservation-grid {
+    .reservation-grid,
+    .my-reservations-grid {
         grid-template-columns: 1fr;
-    }
-
-    .reservation-column {
-        display: contents;
     }
 }
 
@@ -151,14 +149,16 @@
     .sidebar-link {
         flex-direction: column;
         gap: 2px;
-        padding: 6px 10px;
+        padding: 6px 8px;
         font-size: 11px;
+        text-align: center;
     }
 
     .sidebar-footer {
         margin-top: 0;
     }
 
+    .kpi-grid > :nth-child(3),
     .kpi-grid > .card-dark {
         grid-column: 1 / -1;
     }

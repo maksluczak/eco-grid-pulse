@@ -4,7 +4,7 @@ const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 interface CalendarGridProps {
     currentMonth: Date;
-    selectedDate: Date;
+    selectedDate: Date | null;
     onSelectDate: (date: Date) => void;
     markedDays: string[];
 }
@@ -18,7 +18,7 @@ export default function CalendarGrid({ currentMonth, selectedDate, onSelectDate,
         const classNames = ["calendar-day"];
         if (isSameDay(date, today)) classNames.push("is-today");
         else if (date < today) classNames.push("is-past");
-        if (isSameDay(date, selectedDate)) classNames.push("is-selected");
+        if (selectedDate && isSameDay(date, selectedDate)) classNames.push("is-selected");
         if (markedDays.includes(formatDateForBackend(date))) classNames.push("has-reservation");
         return classNames.join(" ");
     };

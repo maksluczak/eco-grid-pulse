@@ -1,5 +1,5 @@
 import PageHeader from "../components/PageHeader";
-import ChargingWindowPanel from "../features/energy/ChargingWindowPanel";
+import ChargeCta from "../features/energy/ChargeCta";
 import { getGenerationMix } from "../features/energy/energyApi";
 import EnergySummary from "../features/energy/EnergySummary";
 import GenerationMixPanel from "../features/energy/GenerationMixPanel";
@@ -11,14 +11,14 @@ export default function HomePage() {
 
     return (
         <div className="page">
-            <PageHeader title="Energy" subtitle="UK electricity mix for the next three days and the cleanest time to charge." />
+            <PageHeader title="Energy" subtitle="UK electricity mix for the next three days." />
             {isLoading && <Spinner label="Loading energy data..." showWakeUpHint />}
             {error && <p role="alert">{error}</p>}
             {data && data.days.length > 0 && (
                 <>
                     <div className="kpi-grid">
                         <EnergySummary days={data.days} />
-                        <ChargingWindowPanel />
+                        <ChargeCta />
                     </div>
                     <GenerationMixPanel days={data.days} />
                 </>
